@@ -227,7 +227,7 @@ class SearchField extends StatelessWidget {
   }
 }
 
-/// Horizontally scrolling single-choice chips.
+/// Single-choice chips: scrolling, wrapped, or one segmented bar.
 class ChoiceChips<T> extends StatelessWidget {
   const ChoiceChips({
     super.key,
@@ -235,12 +235,16 @@ class ChoiceChips<T> extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.wrap = false,
+    this.segmented = false,
   });
 
   final List<(T, String)> options;
   final T selected;
   final ValueChanged<T> onSelected;
   final bool wrap;
+
+  /// Draws the options as one full-width bar; needs a bounded width.
+  final bool segmented;
 
   @override
   Widget build(BuildContext context) {
@@ -256,12 +260,65 @@ class ChoiceChips<T> extends StatelessWidget {
         ),
     ];
     if (wrap) return Wrap(spacing: 8, runSpacing: 4, children: chips);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    if (!segmented) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final c in chips)
+              Padding(padding: const EdgeInsets.only(right: 8), child: c),
+          ],
+        ),
+      );
+    }
+    // A few choices side by side as one bar that fills the width.
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.section,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Row(
         children: [
-          for (final c in chips)
-            Padding(padding: const EdgeInsets.only(right: 8), child: c),
+          for (final (value, label) in options)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: value == selected,
+                child: Material(
+                  color: value == selected
+                      ? AppColors.primaryDark
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(11),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onSelected(value),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 6,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: value == selected
+                                ? Colors.white
+                                : AppColors.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

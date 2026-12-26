@@ -588,7 +588,7 @@ class _ShopFormScreenState extends ConsumerState<ShopFormScreen> {
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
                           Text(
-                            'কয়েকটি নমুনা মাল, কাস্টমার ও লেনদেন যোগ হবে। পরে সেটিংস থেকে মুছে ফেলা যাবে।',
+                            'কয়েকটি নমুনা পণ্য, কাস্টমার ও লেনদেন যোগ হবে। পরে সেটিংস থেকে মুছে ফেলা যাবে।',
                             style: AppText.muted,
                           ),
                         ],

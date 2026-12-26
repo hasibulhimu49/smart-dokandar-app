@@ -1,5 +1,4 @@
 import '../../core/ui.dart';
-import 'stock_sheets.dart';
 
 /// The stock tab: every product with its quantity and status.
 class StockScreen extends ConsumerStatefulWidget {
@@ -20,7 +19,6 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     final canBuy = access.can(Permission.buy);
     final canAdd = canBuy || access.can(Permission.price);
     final all = d.products;
-    int count(StockStatus s) => all.where((p) => p.status == s).length;
     final q = _query.trim().toLowerCase();
     final shown =
         all
@@ -38,13 +36,13 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 16,
-        title: const Text('মালের হিসাব'),
+        title: const Text('পণ্য'),
         actions: [
           if (canAdd)
             TextButton.icon(
               onPressed: () => context.push('/stock/new'),
               icon: const Icon(Icons.add),
-              label: const Text('নতুন মাল'),
+              label: const Text('নতুন পণ্য'),
             ),
           const SizedBox(width: 8),
         ],
@@ -54,79 +52,49 @@ class _StockScreenState extends ConsumerState<StockScreen> {
               child: SingleChildScrollView(
                 child: EmptyState(
                   icon: Icons.inventory_2_outlined,
-                  title: 'এখনও কোনো মাল নেই',
+                  title: 'এখনও কোনো পণ্য নেই',
                   message:
-                      'দোকানের মাল যোগ করলে স্টক ও দামের হিসাব এখানে থাকবে।',
-                  actionLabel: canAdd ? 'নতুন মাল যোগ করুন' : null,
+                      'দোকানের পণ্য যোগ করলে স্টক ও দামের হিসাব এখানে থাকবে।',
+                  actionLabel: canAdd ? 'নতুন পণ্য যোগ করুন' : null,
                   onAction: canAdd ? () => context.push('/stock/new') : null,
                 ),
               ),
             )
           : PageList(
               children: [
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: MetricCard(
-                          label: 'মোট মাল',
-                          value: '${bn(all.length)}টি',
-                          tone: Tone.grey,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: MetricCard(
-                          label: 'কম / শেষ',
-                          value: '${bn(d.lowStock.length)}টি',
-                          tone: d.lowStock.isEmpty ? Tone.grey : Tone.amber,
-                        ),
-                      ),
-                      // What the stock cost is part of the shop's accounts.
-                      if (access.can(Permission.reports)) ...[
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: MetricCard(
-                            label: 'মোট মূল্য',
-                            value: taka(d.stockValue),
-                            tone: Tone.grey,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
                 SearchField(
-                  hint: 'মাল খুঁজুন (চাল, ডাল, চিনি...)',
+                  hint: 'পণ্যের নাম লিখুন',
                   onChanged: (v) => setState(() => _query = v),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 ChoiceChips<StockStatus?>(
-                  options: [
-                    (null, 'সব মাল (${bn(all.length)})'),
-                    (StockStatus.low, 'কমতি (${bn(count(StockStatus.low))})'),
-                    (StockStatus.out, 'শেষ (${bn(count(StockStatus.out))})'),
-                    (StockStatus.ok, 'পর্যাপ্ত (${bn(count(StockStatus.ok))})'),
+                  segmented: true,
+                  options: const [
+                    (null, 'সব'),
+                    (StockStatus.low, 'স্টক কম'),
+                    (StockStatus.out, 'স্টক শেষ'),
                   ],
                   selected: _filter,
                   onSelected: (v) => setState(() => _filter = v),
                 ),
-                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 14, 2, 8),
+                  child: Text(
+                    '${bn(shown.length)}টি পণ্য',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
                 if (shown.isEmpty)
                   const EmptyState(
                     icon: Icons.search_off,
-                    title: 'কোনো মাল পাওয়া যায়নি',
+                    title: 'কোনো পণ্য পাওয়া যায়নি',
                     message: 'অন্য নাম দিয়ে খুঁজুন অথবা ফিল্টার বদলান।',
                   )
                 else
-                  RowGroup(
-                    children: [
-                      for (final p in shown)
-                        _ProductRow(p, canAddStock: canBuy),
-                    ],
-                  ),
+                  RowGroup(children: [for (final p in shown) _ProductRow(p)]),
               ],
             ),
     );
@@ -134,20 +102,18 @@ class _StockScreenState extends ConsumerState<StockScreen> {
 }
 
 class _ProductRow extends StatelessWidget {
-  const _ProductRow(this.p, {required this.canAddStock});
+  const _ProductRow(this.p);
   final Product p;
-  final bool canAddStock;
 
   @override
   Widget build(BuildContext context) {
+    final ok = p.status == StockStatus.ok;
     return InkWell(
       onTap: () => context.push('/stock/${p.id}'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
         child: Row(
           children: [
-            Avatar(p.name, tone: p.status.tone),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,12 +123,12 @@ class _ProductRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
-                    'বিক্রয়: ${taka(p.salePrice)} / ${p.unit}',
+                    '${taka(p.salePrice)} / ${p.unit}',
                     style: AppText.muted,
                   ),
                 ],
@@ -170,24 +136,29 @@ class _ProductRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Trailing(
-              maxWidth: 100,
+              maxWidth: 120,
               children: [
-                Figure(
-                  '${qty(p.stock)} ${p.unit}',
-                  style: AppText.money.copyWith(color: p.status.tone.color),
-                ),
-                StatusChip(p.status.label, tone: p.status.tone),
+                if (p.status == StockStatus.out)
+                  Figure(
+                    'স্টক শেষ',
+                    style: AppText.money.copyWith(color: AppColors.red),
+                  )
+                else
+                  Figure(
+                    '${qty(p.stock)} ${p.unit}',
+                    style: AppText.money.copyWith(
+                      color: ok ? AppColors.primaryDark : AppColors.amber,
+                    ),
+                  ),
+                if (p.status == StockStatus.low)
+                  Figure(
+                    'কম আছে',
+                    style: AppText.muted.copyWith(color: AppColors.amber),
+                  ),
               ],
             ),
-            if (canAddStock)
-              IconButton(
-                tooltip: 'স্টক তুলুন',
-                onPressed: () => showAddStockSheet(context, p),
-                icon: const Icon(
-                  Icons.add_box_outlined,
-                  color: AppColors.primary,
-                ),
-              ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right, color: AppColors.muted),
           ],
         ),
       ),

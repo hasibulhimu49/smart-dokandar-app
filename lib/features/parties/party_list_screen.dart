@@ -1,9 +1,8 @@
 import '../../core/ui.dart';
 import 'party_form_sheet.dart';
 import 'party_kind.dart';
-import 'reminder.dart';
 
-enum _Filter { all, due, clear }
+enum _Filter { all, due }
 
 /// The customer dues tab and the supplier tab.
 class PartyListScreen extends ConsumerStatefulWidget {
@@ -41,12 +40,10 @@ class _PartyListScreenState extends ConsumerState<PartyListScreen> {
     final shown = all.where((e) {
       final (p, due) = e;
       if (_filter == _Filter.due && due <= 0) return false;
-      if (_filter == _Filter.clear && due > 0) return false;
       if (q.isEmpty) return true;
       return p.name.toLowerCase().contains(q) ||
           p.phone.contains(en(q).replaceAll('-', ''));
     }).toList();
-    final total = kind.isCustomer ? d.totalCustomerDue : d.totalSupplierDue;
 
     return Scaffold(
       appBar: AppBar(
@@ -72,7 +69,7 @@ class _PartyListScreenState extends ConsumerState<PartyListScreen> {
                   title: 'এখনও কোনো ${kind.noun} নেই',
                   message: kind.isCustomer
                       ? 'কাস্টমারের বাকি রাখা শুরু করলে এখানে হিসাব দেখা যাবে।'
-                      : 'পাইকার যোগ করে মাল কেনা ও দেনার হিসাব রাখুন।',
+                      : 'ডিলার যোগ করে পণ্য কেনা ও দেনার হিসাব রাখুন।',
                   actionLabel: canAdd ? kind.addLabel : null,
                   onAction: canAdd ? _add : null,
                 ),
@@ -80,34 +77,21 @@ class _PartyListScreenState extends ConsumerState<PartyListScreen> {
             )
           : PageList(
               children: [
-                if (access.can(Permission.reports))
-                  MetricCard(
-                    label: kind.totalLabel,
-                    value: taka(total),
-                    tone: kind.tone,
-                    tinted: true,
-                    note:
-                        '${bn(withDue)} জনের ${kind.dueLabel} • মোট ${bn(all.length)} জন',
-                  ),
+                ChoiceChips<_Filter>(
+                  segmented: true,
+                  options: [
+                    (_Filter.all, 'সব (${bn(all.length)})'),
+                    (_Filter.due, '${kind.dueFilter} (${bn(withDue)})'),
+                  ],
+                  selected: _filter,
+                  onSelected: (v) => setState(() => _filter = v),
+                ),
                 const SizedBox(height: 12),
                 SearchField(
                   hint: kind.searchHint,
                   onChanged: (v) => setState(() => _query = v),
                 ),
-                const SizedBox(height: 10),
-                ChoiceChips<_Filter>(
-                  options: [
-                    (_Filter.all, 'সবাই (${bn(all.length)})'),
-                    (_Filter.due, '${kind.dueLabel} (${bn(withDue)})'),
-                    (
-                      _Filter.clear,
-                      '${kind.clearLabel} (${bn(all.length - withDue)})',
-                    ),
-                  ],
-                  selected: _filter,
-                  onSelected: (v) => setState(() => _filter = v),
-                ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 if (shown.isEmpty)
                   EmptyState(
                     icon: Icons.search_off,
@@ -119,13 +103,7 @@ class _PartyListScreenState extends ConsumerState<PartyListScreen> {
                   RowGroup(
                     children: [
                       for (final (p, due) in shown)
-                        _PartyRow(
-                          kind: kind,
-                          party: p,
-                          due: due,
-                          last: d.lastTxnDate(p.id),
-                          shopName: d.shop?.name ?? '',
-                        ),
+                        _PartyRow(kind: kind, party: p, due: due),
                     ],
                   ),
               ],
@@ -135,19 +113,11 @@ class _PartyListScreenState extends ConsumerState<PartyListScreen> {
 }
 
 class _PartyRow extends StatelessWidget {
-  const _PartyRow({
-    required this.kind,
-    required this.party,
-    required this.due,
-    required this.last,
-    required this.shopName,
-  });
+  const _PartyRow({required this.kind, required this.party, required this.due});
 
   final PartyKind kind;
   final Party party;
   final double due;
-  final DateTime? last;
-  final String shopName;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +128,12 @@ class _PartyRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
         child: Row(
           children: [
-            Avatar(party.name, tone: hasDue ? kind.tone : Tone.green),
+            IconBadge(
+              kind.isCustomer
+                  ? Icons.person_outline
+                  : Icons.local_shipping_outlined,
+              tone: kind.isCustomer ? Tone.green : Tone.blue,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -169,49 +144,42 @@ class _PartyRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Text(
-                    [
-                      if (party.phone.isNotEmpty) prettyPhone(party.phone),
-                      if (last != null) 'শেষ লেনদেন: ${bnDay(last!)}',
-                    ].join(' • '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.muted,
-                  ),
+                  if (party.phone.isNotEmpty)
+                    Text(
+                      prettyPhone(party.phone),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.muted,
+                    ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             Trailing(
-              maxWidth: 100,
+              maxWidth: 110,
               children: [
                 if (hasDue) ...[
                   Figure(
-                    taka(due),
-                    style: AppText.money.copyWith(color: kind.tone.color),
+                    kind.dueLabel,
+                    style: AppText.muted.copyWith(color: AppColors.amberText),
                   ),
-                  Figure(kind.dueLabel, style: AppText.muted),
+                  Figure(
+                    taka(due),
+                    style: AppText.money.copyWith(
+                      fontSize: 17,
+                      color: AppColors.amberText,
+                    ),
+                  ),
                 ] else
-                  StatusChip(kind.clearLabel, icon: Icons.check),
+                  Figure(kind.clearLabel, style: AppText.muted),
               ],
             ),
-            if (kind.isCustomer && hasDue)
-              IconButton(
-                tooltip: 'তাগাদা পাঠান',
-                onPressed: () => showReminderSheet(
-                  context,
-                  shopName: shopName,
-                  customer: party,
-                  due: due,
-                ),
-                icon: const Icon(Icons.send_outlined, color: AppColors.amber),
-              )
-            else
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right, color: AppColors.muted),
           ],
         ),
       ),

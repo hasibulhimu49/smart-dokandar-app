@@ -19,7 +19,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final yes = await confirmDialog(
       context,
       title: '${p.name} মুছবেন?',
-      message: 'মালটি ও এর স্টকের ইতিহাস মুছে যাবে। আগের বিক্রি ও কেনার লেনদেন থেকে যাবে।',
+      message: 'পণ্যটি ও এর স্টকের ইতিহাস মুছে যাবে। আগের বিক্রি ও কেনার লেনদেন থেকে যাবে।',
       confirmLabel: 'মুছে ফেলুন',
       destructive: true,
     );
@@ -43,7 +43,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         body: const Center(
           child: EmptyState(
             icon: Icons.inventory_2_outlined,
-            title: 'এই মালটি আর তালিকায় নেই',
+            title: 'এই পণ্যটি আর তালিকায় নেই',
           ),
         ),
       );
@@ -70,7 +70,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('মালের বিস্তারিত'),
+        title: const Text('পণ্যের বিস্তারিত'),
         actions: [
           if (access.can(Permission.price))
             IconButton(
@@ -130,7 +130,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   ],
                 ),
                 Text(
-                  'মজুদ মালের কেনা দাম: ${taka(p.stockValue)}',
+                  'মজুদ পণ্যের কেনা দাম: ${taka(p.stockValue)}',
                   style: AppText.muted,
                 ),
                 if (canBuy) ...[
@@ -198,14 +198,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   tone: Tone.blue,
                   title: supplier.name,
                   subtitle:
-                      'প্রধান পাইকার • দেনা ${taka(d.partyDue(supplier.id))}',
+                      'প্রধান ডিলার • দেনা ${taka(d.partyDue(supplier.id))}',
                   onTap: () => context.push('/suppliers/${supplier.id}'),
                 ),
               ],
             ),
           ],
           const SizedBox(height: 8),
-          const SectionHeader('মালের আসা-যাওয়া', icon: Icons.swap_vert),
+          const SectionHeader('পণ্যের আসা-যাওয়া', icon: Icons.swap_vert),
           ChoiceChips<_MoveFilter>(
             options: const [
               (_MoveFilter.all, 'সব'),

@@ -257,12 +257,12 @@ void main() {
     await open('/home', find.textContaining('দ্রুত লিখুন'));
     await open('/customers/long-c', find.textContaining('দ্রুত বাকি লিখুন'));
     await open('/customers', find.text('নতুন কাস্টমার'));
-    await open('/suppliers', find.text('নতুন পাইকার'));
-    await open('/customers', find.byTooltip('তাগাদা পাঠান'));
-    await open('/stock', find.byTooltip('স্টক তুলুন'));
+    await open('/suppliers', find.text('নতুন ডিলার'));
+    await open('/customers/long-c', find.text('বাকির তাগাদা পাঠান'));
+    await open('/stock/long-p', find.text('স্টক তুলুন'));
     await open('/stock/long-p', find.text('সমন্বয়'));
     await open('/sale', find.text('বেছে নিন'));
-    await open('/sale', find.text('মাল যোগ করুন'));
+    await open('/sale', find.text('পণ্য যোগ করুন'));
     await open('/purchase', find.text('বেছে নিন'));
     await open('/money', find.text('মিলান'));
     await open('/money', find.text('খরচ লিখুন'));
@@ -294,9 +294,9 @@ void main() {
       withSampleData(const LedgerData(shop: _shop)),
       size: const Size(390, 844),
     );
-    await tester.tap(find.text('কাস্টমারের কাছে পাব'));
+    await tester.tap(find.text('আজকের বাকি'));
     await tester.pumpAndSettle();
-    expect(find.text('বাকির খাতা'), findsOneWidget);
+    expect(find.text('নতুন কাস্টমার'), findsOneWidget);
     expect(
       c.read(routerProvider).routerDelegate.currentConfiguration.uri.path,
       '/customers',
@@ -314,7 +314,7 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), '4321');
     await tester.pumpAndSettle();
-    expect(find.text('আজকের হিসাব'), findsOneWidget);
+    expect(find.text('আজকের বিক্রি'), findsOneWidget);
     c.read(sessionProvider.notifier).lock();
     await tester.pumpAndSettle();
     expect(find.text('পিন দিয়ে খাতা খুলুন'), findsOneWidget);

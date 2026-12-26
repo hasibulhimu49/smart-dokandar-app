@@ -36,7 +36,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
     final s = await showPickerSheet<Party>(
       context,
       title: 'কার কাছ থেকে কিনছেন?',
-      searchHint: 'পাইকার খুঁজুন',
+      searchHint: 'ডিলার খুঁজুন',
       items: d.suppliers,
       nameOf: (p) => p.name,
       subtitleOf: (p) => p.phone.isEmpty ? p.address : prettyPhone(p.phone),
@@ -46,9 +46,9 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
             ? StatusChip('দেনা ${taka(due)}', tone: Tone.red)
             : const SizedBox.shrink();
       },
-      createLabel: 'নতুন পাইকার',
+      createLabel: 'নতুন ডিলার',
       onCreate: (ctx) => showPartyForm(ctx, PartyKind.supplier),
-      emptyMessage: 'কোনো পাইকার নেই',
+      emptyMessage: 'কোনো ডিলার নেই',
     );
     if (s != null) setState(() => _supplier = s);
   }
@@ -86,11 +86,11 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
 
   Future<void> _save() async {
     if (_supplier == null) {
-      showSnack(context, 'পাইকার বেছে নিন', error: true);
+      showSnack(context, 'ডিলার বেছে নিন', error: true);
       return;
     }
     if (_items.isEmpty) {
-      showSnack(context, 'অন্তত একটি মাল যোগ করুন', error: true);
+      showSnack(context, 'অন্তত একটি পণ্য যোগ করুন', error: true);
       return;
     }
     final paid = parseNum(_paid.text) ?? 0;
@@ -141,12 +141,12 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('মাল কিনি')),
+        appBar: AppBar(title: const Text('পণ্য কিনি')),
         body: PageList(
           children: [
             PartySlot(
-              title: 'পাইকার / মহাজন',
-              emptyLabel: 'পাইকার বেছে নিন',
+              title: 'ডিলার / মহাজন',
+              emptyLabel: 'ডিলার বেছে নিন',
               party: _supplier,
               onPick: _pickSupplier,
               badge: prevDue > 0
@@ -155,7 +155,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
             ),
             const SizedBox(height: 8),
             SectionHeader(
-              'মালের বিবরণ (${bn(_items.length)}টি)',
+              'পণ্যের বিবরণ (${bn(_items.length)}টি)',
               icon: Icons.inventory_2_outlined,
               trailing: FilledButton.icon(
                 style: FilledButton.styleFrom(
@@ -168,7 +168,7 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
                 ),
                 onPressed: _addItem,
                 icon: const Icon(Icons.add, size: 20),
-                label: const Text('মাল যোগ করুন'),
+                label: const Text('পণ্য যোগ করুন'),
               ),
             ),
             if (_items.isEmpty)
@@ -176,8 +176,8 @@ class _PurchaseScreenState extends ConsumerState<PurchaseScreen> {
                 onTap: _addItem,
                 child: const EmptyState(
                   icon: Icons.local_shipping_outlined,
-                  title: 'চালানের মাল যোগ করুন',
-                  message: 'কোন মাল কত পরিমাণ ও কী দরে কিনলেন তা লিখুন।',
+                  title: 'চালানের পণ্য যোগ করুন',
+                  message: 'কোন পণ্য কত পরিমাণ ও কী দরে কিনলেন তা লিখুন।',
                 ),
               ),
             for (var i = 0; i < _items.length; i++)

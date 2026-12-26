@@ -29,6 +29,16 @@ class TxnRow extends StatelessWidget {
       ),
     };
     final when = showDate ? bnDateTime(t.date) : bnTime(t.date);
+    // Who or what first, then the kind of entry beneath it.
+    final (String title, String kind) = switch (t.type) {
+      TxnType.sale => (t.partyName ?? 'নগদ বিক্রি', 'বিক্রি'),
+      TxnType.purchase => (t.partyName ?? 'নগদে কেনা', 'পণ্য কেনা'),
+      TxnType.customerPayment => (t.partyName ?? '', 'বাকি পরিশোধ'),
+      TxnType.supplierPayment => (t.partyName ?? '', 'ডিলারকে পরিশোধ'),
+      TxnType.expense => (t.category ?? 'অন্যান্য', 'দোকানের খরচ'),
+      TxnType.customerOpening => (t.partyName ?? '', 'আগের বাকি'),
+      TxnType.supplierOpening => (t.partyName ?? '', 'আগের দেনা'),
+    };
     final hasDue =
         (t.type == TxnType.sale || t.type == TxnType.purchase) && t.due > 0;
     return InkWell(
@@ -44,16 +54,16 @@ class TxnRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    t.title,
+                    title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
-                    [when, if (t.summary.isNotEmpty) t.summary].join(' • '),
+                    '$kind • $when',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.muted,

@@ -21,7 +21,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(Radius.circular(14));
+    const radius = BorderRadius.all(Radius.circular(18));
     return Material(
       color: color,
       shape: RoundedRectangleBorder(
@@ -90,15 +90,22 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 8),
-      child: Row(
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 20, color: AppColors.primaryDark),
-            const SizedBox(width: 8),
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: AppColors.primaryDark),
+              const SizedBox(width: 8),
+            ],
+            Expanded(child: Text(title, style: AppText.title)),
+            // A long action shrinks rather than pushing past the edge.
+            if (trailing != null)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.62),
+                child: trailing,
+              ),
           ],
-          Expanded(child: Text(title, style: AppText.title)),
-          ?trailing,
-        ],
+        ),
       ),
     );
   }
@@ -156,9 +163,9 @@ class IconBadge extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: tone.bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
       ),
-      child: Icon(icon, color: tone.color, size: size * 0.5),
+      child: Icon(icon, color: tone.color, size: size * 0.55),
     );
   }
 }
@@ -193,10 +200,10 @@ class EmptyState extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: const BoxDecoration(
-              color: AppColors.section,
+              color: AppColors.greenBg,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 34, color: AppColors.muted),
+            child: Icon(icon, size: 34, color: AppColors.primaryDark),
           ),
           const SizedBox(height: 16),
           Text(title, textAlign: TextAlign.center, style: AppText.title),
@@ -365,11 +372,10 @@ class ToneBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: tone.bg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: tone.border),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
@@ -466,7 +472,10 @@ class MenuRow extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child:
                     trailing ??
-                    const Icon(Icons.chevron_right, color: AppColors.muted),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.primaryDark,
+                    ),
               ),
             ),
           ],
@@ -510,7 +519,7 @@ class PageList extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
         child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 12, 16, bottomSpace),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, bottomSpace),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: children,
         ),

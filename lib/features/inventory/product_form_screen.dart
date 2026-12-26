@@ -38,14 +38,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen>
     final d = ref.read(ledgerProvider);
     final s = await showPickerSheet<Party>(
       context,
-      title: 'পাইকার বেছে নিন',
-      searchHint: 'পাইকার খুঁজুন',
+      title: 'ডিলার বেছে নিন',
+      searchHint: 'ডিলার খুঁজুন',
       items: d.suppliers,
       nameOf: (p) => p.name,
       subtitleOf: (p) => p.phone.isEmpty ? p.address : prettyPhone(p.phone),
-      createLabel: 'নতুন পাইকার',
+      createLabel: 'নতুন ডিলার',
       onCreate: (ctx) => showPartyForm(ctx, PartyKind.supplier),
-      emptyMessage: 'কোনো পাইকার নেই',
+      emptyMessage: 'কোনো ডিলার নেই',
     );
     if (s != null) setState(() => _supplierId = s.id);
   }
@@ -67,7 +67,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen>
     final ok = await guard(
       context,
       () => ref.read(ledgerProvider.notifier).saveProduct(product),
-      success: _existing == null ? 'নতুন মাল যোগ হয়েছে' : 'তথ্য সেভ হয়েছে',
+      success: _existing == null ? 'নতুন পণ্য যোগ হয়েছে' : 'তথ্য সেভ হয়েছে',
     );
     if (ok && mounted) context.pop(product);
   }
@@ -97,7 +97,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _existing == null ? 'নতুন মাল যোগ করুন' : 'মালের তথ্য বদলান',
+          _existing == null ? 'নতুন পণ্য যোগ করুন' : 'পণ্যের তথ্য বদলান',
         ),
       ),
       body: Form(
@@ -105,13 +105,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen>
         child: PageList(
           children: [
             Labeled(
-              'মালের নাম',
+              'পণ্যের নাম',
               required: true,
               child: TextFormField(
                 controller: _name,
                 autofocus: _existing == null,
                 textInputAction: TextInputAction.next,
-                validator: (v) => requiredText(v, message: 'মালের নাম লিখুন'),
+                validator: (v) => requiredText(v, message: 'পণ্যের নাম লিখুন'),
                 decoration: const InputDecoration(
                   hintText: 'যেমন: চাল (মিনিকেট)',
                 ),
@@ -174,14 +174,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen>
               ),
             ),
             Labeled(
-              'প্রধান পাইকার',
+              'প্রধান ডিলার',
               hint: '(ঐচ্ছিক)',
               child: RowGroup(
                 children: [
                   MenuRow(
                     icon: Icons.local_shipping_outlined,
                     tone: Tone.blue,
-                    title: supplier?.name ?? 'পাইকার বেছে নিন',
+                    title: supplier?.name ?? 'ডিলার বেছে নিন',
                     onTap: _pickSupplier,
                     trailing: supplier == null
                         ? null

@@ -66,7 +66,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       body: PageList(
         children: [
           SearchField(
-            hint: 'লেনদেন খুঁজুন (নাম, মাল বা মেমো নম্বর)',
+            hint: 'লেনদেন খুঁজুন (নাম, পণ্য বা মেমো নম্বর)',
             onChanged: (v) => setFilter(filter.copyWith(query: v)),
           ),
           const SizedBox(height: 10),
@@ -147,7 +147,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   if (canSell)
                     MenuRow(
                       icon: Icons.shopping_bag_outlined,
-                      title: 'মাল বিক্রি',
+                      title: 'পণ্য বিক্রি',
                       subtitle: 'নগদ ও বাকি বিক্রি',
                       onTap: () => context.push('/sale'),
                     ),
@@ -155,8 +155,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     MenuRow(
                       icon: Icons.local_shipping_outlined,
                       tone: Tone.blue,
-                      title: 'মাল কেনা',
-                      subtitle: 'পাইকারের চালান এন্ট্রি',
+                      title: 'পণ্য কেনা',
+                      subtitle: 'ডিলারের চালান এন্ট্রি',
                       onTap: () => context.push('/purchase'),
                     ),
                   if (canExpense)

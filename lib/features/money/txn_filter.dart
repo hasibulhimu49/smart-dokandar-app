@@ -7,8 +7,8 @@ enum Period { today, yesterday, week, month, all }
 extension TxnKindX on TxnKind {
   String get label => switch (this) {
     TxnKind.all => 'সব লেনদেন',
-    TxnKind.sale => 'মাল বিক্রি',
-    TxnKind.purchase => 'মাল কেনা',
+    TxnKind.sale => 'পণ্য বিক্রি',
+    TxnKind.purchase => 'পণ্য কেনা',
     TxnKind.received => 'টাকা নেওয়া',
     TxnKind.paid => 'টাকা দেওয়া',
     TxnKind.expense => 'দোকানের খরচ',

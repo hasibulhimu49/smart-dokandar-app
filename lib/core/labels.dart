@@ -22,8 +22,8 @@ extension PayMethodLabel on PayMethod {
 
 extension TxnTypeLabel on TxnType {
   String get label => switch (this) {
-    TxnType.sale => 'মাল বিক্রি',
-    TxnType.purchase => 'মাল কেনা',
+    TxnType.sale => 'পণ্য বিক্রি',
+    TxnType.purchase => 'পণ্য কেনা',
     TxnType.customerPayment => 'টাকা নিয়েছি',
     TxnType.supplierPayment => 'টাকা দিয়েছি',
     TxnType.expense => 'দোকানের খরচ',
@@ -48,8 +48,8 @@ extension TxnTypeLabel on TxnType {
 extension TxnLabel on Txn {
   /// Headline for a ledger row.
   String get title => switch (type) {
-    TxnType.sale => 'বিক্রি — ${partyName ?? 'নগদ খদ্দের'}',
-    TxnType.purchase => 'মাল কেনা — ${partyName ?? ''}',
+    TxnType.sale => 'বিক্রি — ${partyName ?? 'নগদ কাস্টমার'}',
+    TxnType.purchase => 'পণ্য কেনা — ${partyName ?? ''}',
     TxnType.customerPayment => '${partyName ?? ''} টাকা দিয়েছে',
     TxnType.supplierPayment => '${partyName ?? ''}-কে টাকা দিয়েছি',
     TxnType.expense => 'খরচ — ${category ?? 'অন্যান্য'}',
@@ -63,7 +63,7 @@ extension TxnLabel on Txn {
       final names = items.take(2).map((e) => e.name).join(', ');
       return items.length > 2 ? '$names +${bn(items.length - 2)}' : names;
     }
-    if (isQuickSale) return note.isEmpty ? 'মালের তালিকা ছাড়া' : note;
+    if (isQuickSale) return note.isEmpty ? 'পণ্যের তালিকা ছাড়া' : note;
     return note;
   }
 
@@ -87,7 +87,7 @@ extension StockStatusLabel on StockStatus {
 extension MoveReasonLabel on MoveReason {
   String get label => switch (this) {
     MoveReason.opening => 'শুরুর স্টক',
-    MoveReason.purchase => 'মাল কেনা',
+    MoveReason.purchase => 'পণ্য কেনা',
     MoveReason.add => 'স্টক যোগ',
     MoveReason.sale => 'বিক্রি',
     MoveReason.adjust => 'স্টক সমন্বয়',
@@ -96,17 +96,17 @@ extension MoveReasonLabel on MoveReason {
 
 extension PermissionLabel on Permission {
   String get label => switch (this) {
-    Permission.sell => 'মাল বিক্রি',
-    Permission.buy => 'মাল কেনা',
+    Permission.sell => 'পণ্য বিক্রি',
+    Permission.buy => 'পণ্য কেনা',
     Permission.price => 'দাম পরিবর্তন',
     Permission.expense => 'খরচ যোগ',
     Permission.reports => 'রিপোর্ট দেখা',
     Permission.delete => 'লেনদেন মুছে ফেলা',
   };
   String get hint => switch (this) {
-    Permission.sell => 'কাস্টমারের কাছে মাল বিক্রি ও টাকা নেওয়া',
-    Permission.buy => 'পাইকারের থেকে মাল বুঝে নেওয়া ও স্টক তোলা',
-    Permission.price => 'মালের কেনা ও বিক্রির দাম বদলানো',
+    Permission.sell => 'কাস্টমারের কাছে পণ্য বিক্রি ও টাকা নেওয়া',
+    Permission.buy => 'ডিলারের থেকে পণ্য বুঝে নেওয়া ও স্টক তোলা',
+    Permission.price => 'পণ্যের কেনা ও বিক্রির দাম বদলানো',
     Permission.expense => 'দোকানের দৈনন্দিন খরচ লেখা',
     Permission.reports => 'লাভ-ক্ষতি ও ব্যবসার রিপোর্ট দেখা',
     Permission.delete => 'ভুল এন্ট্রি মুছে ফেলা',

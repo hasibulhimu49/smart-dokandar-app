@@ -146,10 +146,10 @@ extension LedgerOps on LedgerData {
     DateTime? at,
   }) {
     if (items.isEmpty) {
-      throw const LedgerException('অন্তত একটি মাল যোগ করুন');
+      throw const LedgerException('অন্তত একটি পণ্য যোগ করুন');
     }
     if (items.any((i) => i.qty <= 0)) {
-      throw const LedgerException('মালের পরিমাণ শূন্যের বেশি হতে হবে');
+      throw const LedgerException('পণ্যের পরিমাণ শূন্যের বেশি হতে হবে');
     }
     final total = _r(items.fold(0.0, (s, i) => s + i.total));
     paid = _r(paid);
@@ -237,10 +237,10 @@ extension LedgerOps on LedgerData {
     DateTime? at,
   }) {
     if (items.isEmpty) {
-      throw const LedgerException('অন্তত একটি মাল যোগ করুন');
+      throw const LedgerException('অন্তত একটি পণ্য যোগ করুন');
     }
     if (items.any((i) => i.qty <= 0)) {
-      throw const LedgerException('মালের পরিমাণ শূন্যের বেশি হতে হবে');
+      throw const LedgerException('পণ্যের পরিমাণ শূন্যের বেশি হতে হবে');
     }
     final total = _r(items.fold(0.0, (s, i) => s + i.total));
     paid = _r(paid);
@@ -443,10 +443,10 @@ extension LedgerOps on LedgerData {
     DateTime? at,
   }) {
     final p = product(productId);
-    if (p == null) throw const LedgerException('মাল পাওয়া যায়নি');
+    if (p == null) throw const LedgerException('পণ্য পাওয়া যায়নি');
     if (delta == 0) throw const LedgerException('পরিমাণ লিখুন');
     if (p.stock + delta < 0) {
-      throw const LedgerException('দোকানে এত মাল নেই');
+      throw const LedgerException('দোকানে এত পণ্য নেই');
     }
     return copyWith(
       products: [
@@ -470,13 +470,13 @@ extension LedgerOps on LedgerData {
   /// Creates a product, or updates one with the same id. For a new product
   /// its [Product.stock] is recorded as opening stock.
   LedgerData saveProduct(Product p, {DateTime? at}) {
-    if (p.name.trim().isEmpty) throw const LedgerException('মালের নাম লিখুন');
+    if (p.name.trim().isEmpty) throw const LedgerException('পণ্যের নাম লিখুন');
     final clash = products.any(
       (e) =>
           e.id != p.id &&
           e.name.trim().toLowerCase() == p.name.trim().toLowerCase(),
     );
-    if (clash) throw const LedgerException('এই নামে আরেকটি মাল আগে থেকেই আছে');
+    if (clash) throw const LedgerException('এই নামে আরেকটি পণ্য আগে থেকেই আছে');
     final existing = product(p.id);
     if (existing != null) {
       return copyWith(
@@ -589,7 +589,7 @@ extension LedgerOps on LedgerData {
 
   LedgerData removeSupplier(String id) {
     if (partyDue(id) != 0) {
-      throw const LedgerException('দেনা থাকা অবস্থায় পাইকার মোছা যাবে না');
+      throw const LedgerException('দেনা থাকা অবস্থায় ডিলার মোছা যাবে না');
     }
     return copyWith(
       suppliers: suppliers.where((e) => e.id != id).toList(),

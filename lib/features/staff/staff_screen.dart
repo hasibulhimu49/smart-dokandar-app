@@ -4,7 +4,7 @@ import '../../core/ui.dart';
 
 const _roles = <(String, Set<Permission>)>[
   ('শুধু বিক্রি', {Permission.sell}),
-  ('বিক্রি + মাল কেনা', {Permission.sell, Permission.buy}),
+  ('বিক্রি + পণ্য কেনা', {Permission.sell, Permission.buy}),
   ('ম্যানেজার (সব কাজ)', {...Permission.values}),
 ];
 
