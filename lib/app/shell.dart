@@ -5,17 +5,27 @@ class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
 
+  /// Branch index of the report tab, hidden from staff without that right.
+  static const reportTab = 3;
+
   static const _tabs = <(IconData, IconData, String)>[
     (Icons.home_outlined, Icons.home, 'হিসাব'),
-    (Icons.inventory_2_outlined, Icons.inventory_2, 'মাল'),
-    (Icons.person_outline, Icons.person, 'বাকি'),
-    (Icons.local_shipping_outlined, Icons.local_shipping, 'পাইকার'),
+    (Icons.inventory_2_outlined, Icons.inventory_2, 'পণ্য'),
+    (Icons.people_outline, Icons.people, 'কাস্টমার'),
+    (Icons.insert_chart_outlined, Icons.insert_chart, 'রিপোর্ট'),
     (Icons.menu, Icons.menu, 'আরও'),
   ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final saveFailed = ref.watch(saveFailedProvider);
+    final seesReports = ref.watch(accessProvider).can(Permission.reports);
+    // Branches shown on the bar, in order.
+    final shown = [
+      for (var i = 0; i < _tabs.length; i++)
+        if (i != reportTab || seesReports) i,
+    ];
+    final current = shown.indexOf(shell.currentIndex);
     return PopScope(
       // Back on any other tab returns to the home tab before leaving the app.
       canPop: shell.currentIndex == 0,
@@ -52,15 +62,17 @@ class AppShell extends ConsumerWidget {
               ),
             const Divider(),
             NavigationBar(
-              selectedIndex: shell.currentIndex,
-              onDestinationSelected: (i) =>
-                  shell.goBranch(i, initialLocation: i == shell.currentIndex),
+              selectedIndex: current < 0 ? 0 : current,
+              onDestinationSelected: (i) => shell.goBranch(
+                shown[i],
+                initialLocation: shown[i] == shell.currentIndex,
+              ),
               destinations: [
-                for (final (icon, selected, label) in _tabs)
+                for (final i in shown)
                   NavigationDestination(
-                    icon: Icon(icon),
-                    selectedIcon: Icon(selected),
-                    label: label,
+                    icon: Icon(_tabs[i].$1),
+                    selectedIcon: Icon(_tabs[i].$2),
+                    label: _tabs[i].$3,
                   ),
               ],
             ),

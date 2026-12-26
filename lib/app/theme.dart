@@ -2,34 +2,36 @@ import 'package:material_ui/material_ui.dart';
 
 /// Colour tokens from the Dokan Khata design system.
 abstract final class AppColors {
-  static const primary = Color(0xFF059669);
-  static const primaryDark = Color(0xFF047857);
-  static const greenBg = Color(0xFFECFDF5);
-  static const greenBorder = Color(0xFFA7F3D0);
-  static const greenText = Color(0xFF065F46);
+  static const primary = Color(0xFF087C60);
+  static const primaryDark = Color(0xFF006E53);
 
-  /// Darker than the design's #D97706 so amber figures pass 4.5:1 on white.
-  static const amber = Color(0xFFB45309);
-  static const amberBg = Color(0xFFFEF3C7);
-  static const amberBorder = Color(0xFFFDE68A);
-  static const amberText = Color(0xFF92400E);
+  /// Darkest brand green: the start of the hero gradient.
+  static const primaryDeep = Color(0xFF005949);
+  static const greenBg = Color(0xFFDEF4EB);
+  static const greenBorder = Color(0xFF9ACEBC);
+  static const greenText = Color(0xFF09583E);
 
-  static const red = Color(0xFFDC2626);
-  static const redBg = Color(0xFFFEE2E2);
-  static const redBorder = Color(0xFFFECACA);
-  static const redText = Color(0xFF991B1B);
+  static const amber = Color(0xFFA55214);
+  static const amberBg = Color(0xFFFFF0DC);
+  static const amberBorder = Color(0xFFF3D9B0);
+  static const amberText = Color(0xFF834501);
 
-  static const blue = Color(0xFF2563EB);
-  static const blueBg = Color(0xFFEFF6FF);
-  static const blueBorder = Color(0xFFBFDBFE);
+  static const red = Color(0xFFAA3523);
+  static const redBg = Color(0xFFFCE9E5);
+  static const redBorder = Color(0xFFF1C4BB);
+  static const redText = Color(0xFF872D20);
 
-  static const text = Color(0xFF0F172A);
-  static const muted = Color(0xFF64748B);
-  static const canvas = Color(0xFFF8FAFC);
-  static const section = Color(0xFFF1F5F9);
+  static const blue = Color(0xFF365A99);
+  static const blueBg = Color(0xFFEAF0FF);
+  static const blueBorder = Color(0xFFC9D6F2);
+
+  static const text = Color(0xFF173931);
+  static const muted = Color(0xFF536E65);
+  static const canvas = Color(0xFFF6F9F7);
+  static const section = Color(0xFFE6EEE9);
   static const card = Color(0xFFFFFFFF);
-  static const border = Color(0xFFE2E8F0);
-  static const fieldBorder = Color(0xFFCBD5E1);
+  static const border = Color(0xFFDFEAE4);
+  static const fieldBorder = Color(0xFFDCE7E1);
 }
 
 /// Semantic colour families used by chips, banners and money figures.
@@ -58,7 +60,7 @@ enum Tone {
 }
 
 ThemeData buildTheme() {
-  const radius = BorderRadius.all(Radius.circular(12));
+  const radius = BorderRadius.all(Radius.circular(14));
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.primary,
     // The darker brand green: white text on it and green text on white
@@ -72,7 +74,7 @@ ThemeData buildTheme() {
     outline: AppColors.fieldBorder,
     outlineVariant: AppColors.border,
   );
-  OutlineInputBorder border(Color c, [double w = 1.5]) => OutlineInputBorder(
+  OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
     borderRadius: radius,
     borderSide: BorderSide(color: c, width: w),
   );
@@ -90,16 +92,17 @@ ThemeData buildTheme() {
       heightFactor: 1.12,
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.card,
+      backgroundColor: AppColors.canvas,
       foregroundColor: AppColors.text,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      scrolledUnderElevation: 1,
-      shadowColor: Color(0x22000000),
+      scrolledUnderElevation: 0,
       titleSpacing: 4,
+      iconTheme: IconThemeData(color: AppColors.primaryDark),
+      actionsIconTheme: IconThemeData(color: AppColors.primaryDark),
       titleTextStyle: TextStyle(
         fontFamily: 'HindSiliguri',
-        fontSize: 20,
+        fontSize: 22,
         fontWeight: FontWeight.w700,
         color: AppColors.text,
       ),
@@ -111,11 +114,11 @@ ThemeData buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(64, 52),
+        minimumSize: const Size(64, 54),
         shape: const RoundedRectangleBorder(borderRadius: radius),
         textStyle: const TextStyle(
           fontFamily: 'HindSiliguri',
-          fontSize: 17,
+          fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -123,8 +126,9 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(64, 52),
-        foregroundColor: AppColors.primaryDark,
-        side: const BorderSide(color: AppColors.primary, width: 1.5),
+        foregroundColor: AppColors.text,
+        backgroundColor: AppColors.card,
+        side: const BorderSide(color: AppColors.fieldBorder),
         shape: const RoundedRectangleBorder(borderRadius: radius),
         textStyle: const TextStyle(
           fontFamily: 'HindSiliguri',
@@ -152,7 +156,7 @@ ThemeData buildTheme() {
       focusedBorder: border(AppColors.primary, 2),
       errorBorder: border(AppColors.red),
       focusedErrorBorder: border(AppColors.red, 2),
-      hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+      hintStyle: const TextStyle(color: Color(0xFF7C938B)),
       errorMaxLines: 2,
     ),
     chipTheme: base.chipTheme.copyWith(
@@ -171,12 +175,12 @@ ThemeData buildTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.card,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: AppColors.greenBg,
-      height: 68,
+      indicatorColor: const Color(0xFFC3EBD9),
+      height: 70,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
           fontFamily: 'HindSiliguri',
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: s.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w500,
@@ -197,14 +201,14 @@ ThemeData buildTheme() {
       backgroundColor: AppColors.card,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(23)),
       ),
     ),
     dialogTheme: const DialogThemeData(
       backgroundColor: AppColors.card,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: BorderRadius.all(Radius.circular(18)),
       ),
     ),
     snackBarTheme: const SnackBarThemeData(
@@ -221,7 +225,7 @@ ThemeData buildTheme() {
 /// Shared text styles that are not part of the Material text theme.
 abstract final class AppText {
   static const moneyHero = TextStyle(
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: FontWeight.w700,
     height: 1.3,
     fontFeatures: [FontFeature.tabularFigures()],
@@ -231,11 +235,11 @@ abstract final class AppText {
     fontWeight: FontWeight.w700,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const title = TextStyle(fontSize: 18, fontWeight: FontWeight.w700);
+  static const title = TextStyle(fontSize: 19, fontWeight: FontWeight.w700);
   static const label = TextStyle(
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: FontWeight.w600,
     color: AppColors.muted,
   );
-  static const muted = TextStyle(fontSize: 13, color: AppColors.muted);
+  static const muted = TextStyle(fontSize: 14, color: AppColors.muted);
 }

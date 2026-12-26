@@ -88,7 +88,7 @@ class _PartyLedgerScreenState extends ConsumerState<PartyLedgerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(kind.isCustomer ? 'কাস্টমার খাতা' : 'পাইকার খাতা'),
+        title: Text(kind.isCustomer ? 'কাস্টমার খাতা' : 'ডিলার খাতা'),
         actions: [
           if (p.phone.isNotEmpty)
             IconButton(
@@ -151,9 +151,7 @@ class _PartyLedgerScreenState extends ConsumerState<PartyLedgerScreen> {
                 ),
                 const Divider(height: 28),
                 Text(
-                  kind.isCustomer
-                      ? 'বর্তমান মোট বাকি'
-                      : 'পাইকারকে মোট দিতে হবে',
+                  kind.isCustomer ? 'বর্তমান মোট বাকি' : 'ডিলারকে মোট দিতে হবে',
                   style: AppText.label,
                 ),
                 Row(
@@ -190,7 +188,7 @@ class _PartyLedgerScreenState extends ConsumerState<PartyLedgerScreen> {
                           ),
                           child: FittedBox(
                             child: Text(
-                              kind.isCustomer ? 'নতুন বিক্রি' : 'মাল কিনেছি',
+                              kind.isCustomer ? 'বিক্রি করি' : 'পণ্য কিনেছি',
                             ),
                           ),
                         ),
@@ -220,7 +218,7 @@ class _PartyLedgerScreenState extends ConsumerState<PartyLedgerScreen> {
                             showQuickSaleSheet(context, customer: p),
                         icon: const Icon(Icons.bolt),
                         label: const FittedBox(
-                          child: Text('দ্রুত বাকি লিখুন — মাল ছাড়া'),
+                          child: Text('দ্রুত বাকি লিখুন — পণ্য ছাড়া'),
                         ),
                       ),
                     ),

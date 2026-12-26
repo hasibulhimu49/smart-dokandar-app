@@ -14,7 +14,7 @@ Future<void> showQuickSaleSheet(BuildContext context, {Party? customer}) {
   return showAppSheet<void>(
     context,
     title: 'দ্রুত হিসাব লিখুন',
-    subtitle: 'মাল না বেছে শুধু টাকার অঙ্ক। স্টক বদলাবে না।',
+    subtitle: 'পণ্য না বেছে শুধু টাকার অঙ্ক। স্টক বদলাবে না।',
     builder: (_) => _QuickSaleForm(customer: customer),
   );
 }
@@ -115,7 +115,7 @@ class _QuickSaleFormState extends ConsumerState<_QuickSaleForm>
           else
             PartySlot(
               title: 'কার হিসাব?',
-              emptyLabel: 'নগদ খদ্দের',
+              emptyLabel: 'নগদ কাস্টমার',
               party: _customer,
               onPick: _pickCustomer,
               onClear: () => setState(() {
@@ -125,7 +125,7 @@ class _QuickSaleFormState extends ConsumerState<_QuickSaleForm>
             ),
           const SizedBox(height: 12),
           Labeled(
-            'কত টাকার মাল?',
+            'কত টাকার পণ্য?',
             required: true,
             child: AmountField(
               controller: _amount,

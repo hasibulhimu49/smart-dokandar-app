@@ -94,11 +94,11 @@ class MoneyScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: MetricCard(
-                    label: 'পাইকারকে দিতে হবে',
+                    label: 'ডিলারকে দিতে হবে',
                     value: taka(d.totalSupplierDue),
                     tone: Tone.red,
-                    note: '${bn(d.suppliersWithDue)} জন পাইকার',
-                    onTap: () => context.go('/suppliers'),
+                    note: '${bn(d.suppliersWithDue)} জন ডিলার',
+                    onTap: () => context.push('/suppliers'),
                   ),
                 ),
               ],
@@ -114,7 +114,7 @@ class MoneyScreen extends ConsumerWidget {
                   taka(cash + d.totalCustomerDue),
                 ),
                 InfoRow(
-                  'পাইকারের দেনা বাদ দিয়ে প্রকৃত অবস্থা',
+                  'ডিলারের দেনা বাদ দিয়ে প্রকৃত অবস্থা',
                   taka(cash + d.totalCustomerDue - d.totalSupplierDue),
                   bold: true,
                 ),

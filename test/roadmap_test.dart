@@ -85,7 +85,7 @@ Future<ProviderContainer> _app(
   if (pin != null) {
     await tester.enterText(find.byType(TextField), pin);
     await tester.pumpAndSettle();
-    expect(find.text('আজকের হিসাব'), findsOneWidget);
+    expect(find.text('আজকের বিক্রি'), findsOneWidget);
   }
   return c;
 }
@@ -246,7 +246,7 @@ void main() {
       expect(d.cashInHand, d0.cashInHand + 3500);
       expect(d.totalCustomerDue, d0.totalCustomerDue);
       expect(t.partyId, isNull);
-      expect(t.summary, 'মালের তালিকা ছাড়া');
+      expect(t.summary, 'পণ্যের তালিকা ছাড়া');
     });
 
     test('part payment splits between cash and due', () {
@@ -416,17 +416,17 @@ void main() {
       tester,
     ) async {
       final c = await _app(tester, _ledger(), pin: '2222');
-      expect(find.text('আজকের মোট বিক্রি'), findsOneWidget);
-      expect(find.text('হাতে নগদ টাকা'), findsNothing);
-      expect(find.text('কাস্টমারের কাছে পাব'), findsNothing);
-      expect(find.text('পাইকারকে দিতে হবে'), findsNothing);
-      expect(find.text('নতুন বিক্রি'), findsOneWidget);
+      expect(find.text('আজকের বিক্রি'), findsOneWidget);
+      expect(find.text('ক্যাশে জমা'), findsNothing);
+      expect(find.text('আজকের বাকি'), findsNothing);
+      expect(find.text('ডিলারকে দিতে হবে'), findsNothing);
+      expect(find.text('বিক্রি করি'), findsOneWidget);
       expect(find.textContaining('দ্রুত লিখুন'), findsOneWidget);
-      expect(find.text('মাল কিনি'), findsNothing);
+      expect(find.text('পণ্য কিনি'), findsNothing);
       expect(find.textContaining('দিতে হবে'), findsNothing);
 
       await _go(tester, c, '/stock');
-      expect(find.text('নতুন মাল'), findsNothing);
+      expect(find.text('নতুন পণ্য'), findsNothing);
       expect(find.text('মোট মূল্য'), findsNothing);
       expect(find.byTooltip('স্টক তুলুন'), findsNothing);
       await _go(tester, c, '/stock/sample-p1');
@@ -437,14 +437,14 @@ void main() {
       expect(find.text('নতুন কাস্টমার'), findsOneWidget);
       expect(find.text('মোট বাকি পাওনা'), findsNothing);
       await _go(tester, c, '/customers/sample-c1');
-      expect(find.text('নতুন বিক্রি'), findsOneWidget);
+      expect(find.text('বিক্রি করি'), findsOneWidget);
       expect(find.textContaining('দ্রুত বাকি লিখুন'), findsOneWidget);
 
       await _go(tester, c, '/suppliers');
-      expect(find.text('নতুন পাইকার'), findsNothing);
+      expect(find.text('নতুন ডিলার'), findsNothing);
       expect(find.text('মোট দিতে হবে'), findsNothing);
       await _go(tester, c, '/suppliers/sample-s1');
-      expect(find.text('মাল কিনেছি'), findsNothing);
+      expect(find.text('পণ্য কিনেছি'), findsNothing);
       expect(find.text('টাকা দিয়েছি'), findsNothing);
 
       await _go(tester, c, '/expenses');
@@ -462,19 +462,20 @@ void main() {
       tester,
     ) async {
       final c = await _app(tester, _ledger(), pin: '3333');
-      expect(find.text('মাল কিনি'), findsOneWidget);
-      expect(find.text('নতুন বিক্রি'), findsNothing);
+      expect(find.text('পণ্য কিনি'), findsOneWidget);
+      expect(find.text('বিক্রি করি'), findsNothing);
       expect(find.textContaining('দ্রুত লিখুন'), findsNothing);
-      expect(find.text('হাতে নগদ টাকা'), findsNothing);
+      expect(find.text('ক্যাশে জমা'), findsNothing);
 
       await _go(tester, c, '/stock');
-      expect(find.text('নতুন মাল'), findsOneWidget);
-      expect(find.byTooltip('স্টক তুলুন'), findsWidgets);
+      expect(find.text('নতুন পণ্য'), findsOneWidget);
+      await _go(tester, c, '/stock/sample-p1');
+      expect(find.text('স্টক তুলুন'), findsOneWidget);
       await _go(tester, c, '/customers/sample-c1');
-      expect(find.text('নতুন বিক্রি'), findsNothing);
+      expect(find.text('বিক্রি করি'), findsNothing);
       expect(find.text('টাকা পেয়েছি'), findsNothing);
       await _go(tester, c, '/suppliers/sample-s1');
-      expect(find.text('মাল কিনেছি'), findsOneWidget);
+      expect(find.text('পণ্য কিনেছি'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -482,10 +483,10 @@ void main() {
       tester,
     ) async {
       final c = await _app(tester, _ledger(), pin: '4444');
-      expect(find.text('হাতে নগদ টাকা'), findsOneWidget);
-      expect(find.text('কাস্টমারের কাছে পাব'), findsOneWidget);
-      expect(find.text('নতুন বিক্রি'), findsOneWidget);
-      expect(find.text('মাল কিনি'), findsOneWidget);
+      expect(find.text('ক্যাশে জমা'), findsOneWidget);
+      expect(find.text('আজকের বাকি'), findsOneWidget);
+      expect(find.text('বিক্রি করি'), findsOneWidget);
+      expect(find.text('পণ্য কিনি'), findsOneWidget);
       await _go(tester, c, '/expenses');
       expect(find.text('খরচ লিখুন'), findsWidgets);
       final t = c.read(ledgerProvider).txns.first;

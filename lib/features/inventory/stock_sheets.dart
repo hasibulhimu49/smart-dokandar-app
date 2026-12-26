@@ -148,7 +148,7 @@ class _StockFormState extends ConsumerState<_StockForm> with SubmitOnce {
             const Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: Text(
-                'পাইকারের কাছ থেকে কেনা মাল হলে "মাল কিনি" থেকে লিখুন, তাহলে টাকা ও দেনার হিসাবও মিলবে।',
+                'ডিলারের কাছ থেকে কেনা পণ্য হলে "পণ্য কিনি" থেকে লিখুন, তাহলে টাকা ও দেনার হিসাবও মিলবে।',
                 style: AppText.muted,
               ),
             ),
@@ -166,8 +166,8 @@ class _StockFormState extends ConsumerState<_StockForm> with SubmitOnce {
 Future<Product?> pickProduct(BuildContext context, LedgerData d) {
   return showPickerSheet<Product>(
     context,
-    title: 'মাল বেছে নিন',
-    searchHint: 'মাল খুঁজুন (চাল, ডাল, তেল...)',
+    title: 'পণ্য বেছে নিন',
+    searchHint: 'পণ্য খুঁজুন (চাল, ডাল, তেল...)',
     items: d.products,
     nameOf: (p) => p.name,
     subtitleOf: (p) => '${taka(p.salePrice)} / ${p.unit}',
@@ -175,8 +175,8 @@ Future<Product?> pickProduct(BuildContext context, LedgerData d) {
       p.status == StockStatus.out ? 'স্টক শেষ' : '${qty(p.stock)} ${p.unit}',
       tone: p.status.tone,
     ),
-    createLabel: 'নতুন মাল যোগ করুন',
+    createLabel: 'নতুন পণ্য যোগ করুন',
     onCreate: (ctx) => ctx.push<Product>('/stock/new'),
-    emptyMessage: 'কোনো মাল পাওয়া যায়নি',
+    emptyMessage: 'কোনো পণ্য পাওয়া যায়নি',
   );
 }

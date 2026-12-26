@@ -85,7 +85,7 @@ class ReportScreen extends ConsumerStatefulWidget {
 }
 
 class _ReportScreenState extends ConsumerState<ReportScreen> {
-  _Range _range = _Range.month;
+  _Range _range = _Range.today;
   DateTimeRange? _custom;
 
   (DateTime, DateTime) _bounds(DateTime now) {
@@ -129,21 +129,20 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
     final rangeText = sameDay(from, lastDay)
         ? bnDate(from)
         : '${bnDate(from, year: false)} – ${bnDate(lastDay)}';
-    final low = d.lowStock;
+
+    final gain = r.profit >= 0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('ব্যবসার রিপোর্ট')),
+      appBar: AppBar(titleSpacing: 16, title: const Text('রিপোর্ট')),
       body: PageList(
         children: [
           ChoiceChips<_Range>(
-            options: [
+            segmented: true,
+            options: const [
               (_Range.today, 'আজ'),
               (_Range.week, 'গত ৭ দিন'),
               (_Range.month, 'এই মাস'),
-              (
-                _Range.custom,
-                _custom == null ? 'সময় বেছে নিন' : 'বাছাই করা সময়',
-              ),
+              (_Range.custom, 'অন্য সময়'),
             ],
             selected: _range,
             onSelected: (v) {
@@ -154,72 +153,91 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
               }
             },
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(rangeText, style: AppText.muted),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: LinearGradient(
+                colors: gain
+                    ? const [AppColors.primaryDeep, AppColors.primary]
+                    : const [AppColors.redText, AppColors.red],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  gain ? 'আনুমানিক লাভ' : 'আনুমানিক ক্ষতি',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    taka(r.profit.abs()),
+                    style: AppText.moneyHero.copyWith(
+                      fontSize: 32,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Divider(color: Color(0x45FFFFFF)),
+                ),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'মোট বিক্রি',
+                        style: TextStyle(color: Colors.white, fontSize: 16),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Figure(
+                        taka(r.sales),
+                        style: AppText.money.copyWith(
+                          color: Colors.white,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
           if (r.isEmpty)
-            const AppCard(
-              child: EmptyState(
-                icon: Icons.bar_chart,
-                title: 'এই সময়ে কোনো হিসাব নেই',
-                message: 'বিক্রি, কেনা বা খরচ লিখলে এখানে লাভ-ক্ষতির চিত্র দেখা যাবে।',
+            const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: AppCard(
+                child: EmptyState(
+                  icon: Icons.bar_chart,
+                  title: 'এই সময়ে কোনো হিসাব নেই',
+                  message:
+                      'বিক্রি, কেনা বা খরচ লিখলে এখানে লাভের হিসাব দেখা যাবে।',
+                ),
               ),
             )
           else ...[
-            AppCard(
-              color: r.profit >= 0 ? AppColors.greenBg : AppColors.redBg,
-              borderColor: r.profit >= 0
-                  ? AppColors.greenBorder
-                  : AppColors.redBorder,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          r.profit >= 0 ? 'আনুমানিক লাভ' : 'আনুমানিক ক্ষতি',
-                          style: AppText.label,
-                        ),
-                        StatusChip(
-                          r.profit >= 0 ? 'ব্যবসা লাভে আছে' : 'খরচ বেশি হয়েছে',
-                          tone: r.profit >= 0 ? Tone.green : Tone.red,
-                        ),
-                      ],
-                    ),
-                  ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      taka(r.profit.abs()),
-                      style: AppText.moneyHero.copyWith(
-                        fontSize: 34,
-                        color: r.profit >= 0
-                            ? AppColors.primaryDark
-                            : AppColors.red,
-                      ),
-                    ),
-                  ),
-                  const Text(
-                    'মোট বিক্রি থেকে মাল কেনা ও দোকানের খরচ বাদ দিয়ে',
-                    style: AppText.muted,
-                  ),
-                ],
-              ),
-            ),
-            const SectionHeader('টাকার হিসাব ও লাভের সমীকরণ'),
+            const SectionHeader('লাভের হিসাব'),
             AppCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Column(
                 children: [
                   InfoRow('মোট বিক্রি (${bn(r.saleCount)}টি)', taka(r.sales)),
                   InfoRow(
-                    'বাদ: মাল কেনা',
+                    'বাদ: পণ্য কেনা',
                     taka(-r.purchases),
                     valueColor: AppColors.red,
                   ),
@@ -230,12 +248,10 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                   ),
                   const Divider(height: 16),
                   InfoRow(
-                    r.profit >= 0 ? 'আনুমানিক লাভ' : 'আনুমানিক ক্ষতি',
+                    gain ? 'আনুমানিক লাভ' : 'আনুমানিক ক্ষতি',
                     taka(r.profit, signed: true),
                     bold: true,
-                    valueColor: r.profit >= 0
-                        ? AppColors.primaryDark
-                        : AppColors.red,
+                    valueColor: gain ? AppColors.primaryDark : AppColors.red,
                   ),
                   if (r.creditGiven > 0)
                     InfoRow(
@@ -246,27 +262,20 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                 ],
               ),
             ),
-            if (r.sales > 0 && r.profit >= 0) ...[
-              const SectionHeader('বিক্রির টাকা কোথায় গেল?'),
-              AppCard(child: _SplitBar(report: r)),
-            ],
             if (r.quickCount > 0) ...[
               const SizedBox(height: 12),
               ToneBanner(
                 tone: Tone.grey,
                 icon: Icons.info_outline,
                 text:
-                    '${bn(r.quickCount)}টি বিক্রি (${taka(r.quickSales)}) মালের তালিকা ছাড়া লেখা। এগুলো মোট বিক্রিতে আছে, কিন্তু কোন মাল কত বিক্রি হলো সেই হিসাবে নেই।',
+                    '${bn(r.quickCount)}টি বিক্রি (${taka(r.quickSales)}) পণ্যের তালিকা ছাড়া লেখা। এগুলো মোট বিক্রিতে আছে, কিন্তু কোন পণ্য কত বিক্রি হলো সেই হিসাবে নেই।',
               ),
             ],
             if (r.top.isNotEmpty) ...[
-              const SectionHeader(
-                'সবচেয়ে বেশি বিক্রি হওয়া মাল',
-                icon: Icons.emoji_events_outlined,
-              ),
+              const SectionHeader('বেশি বিক্রি হওয়া পণ্য'),
               RowGroup(
                 children: [
-                  for (var i = 0; i < r.top.length; i++)
+                  for (final p in r.top)
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -274,21 +283,21 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                       ),
                       child: Row(
                         children: [
-                          Avatar(bn(i + 1), tone: Tone.amber, size: 36),
-                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  r.top[i].name,
+                                  p.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
-                                  'মোট বিক্রি: ${qty(r.top[i].qty)} ${r.top[i].unit}',
+                                  '${qty(p.qty)} ${p.unit} বিক্রি',
                                   style: AppText.muted,
                                 ),
                               ],
@@ -298,8 +307,10 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                           Trailing(
                             children: [
                               Figure(
-                                taka(r.top[i].amount),
-                                style: AppText.money,
+                                taka(p.amount),
+                                style: AppText.money.copyWith(
+                                  color: AppColors.primaryDark,
+                                ),
                               ),
                             ],
                           ),
@@ -310,102 +321,8 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
               ),
             ],
           ],
-          const SectionHeader('এখন যা করা দরকার'),
-          RowGroup(
-            children: [
-              MenuRow(
-                icon: Icons.inventory_2_outlined,
-                tone: low.isEmpty ? Tone.green : Tone.amber,
-                title: low.isEmpty
-                    ? 'সব মালের স্টক ঠিক আছে'
-                    : '${bn(low.length)}টি মাল কমে গেছে বা শেষ',
-                subtitle: low.isEmpty
-                    ? null
-                    : low.take(3).map((p) => p.name).join(', '),
-                onTap: () => context.go('/stock'),
-              ),
-              MenuRow(
-                icon: Icons.people_outline,
-                tone: Tone.amber,
-                title: 'কাস্টমারের কাছে পাব ${taka(d.totalCustomerDue)}',
-                subtitle: '${bn(d.customersWithDue)} জনের বাকি আছে',
-                onTap: () => context.push('/reminders'),
-              ),
-              MenuRow(
-                icon: Icons.local_shipping_outlined,
-                tone: Tone.red,
-                title: 'পাইকারকে দিতে হবে ${taka(d.totalSupplierDue)}',
-                subtitle: '${bn(d.suppliersWithDue)} জন পাইকার',
-                onTap: () => context.go('/suppliers'),
-              ),
-            ],
-          ),
         ],
       ),
-    );
-  }
-}
-
-class _SplitBar extends StatelessWidget {
-  const _SplitBar({required this.report});
-  final Report report;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = report;
-    final parts = [
-      ('মাল কেনা', r.purchases, AppColors.blue),
-      ('খরচ', r.expenses, AppColors.amber),
-      ('লাভ', r.profit, AppColors.primary),
-    ];
-    final total = parts.fold(0.0, (s, p) => s + p.$2);
-    int pct(double v) => total > 0 ? (v / total * 100).round() : 0;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: SizedBox(
-            height: 18,
-            child: Row(
-              children: [
-                for (final (_, value, color) in parts)
-                  if (value > 0)
-                    Expanded(
-                      flex: (value / total * 1000).round().clamp(1, 1000),
-                      child: ColoredBox(color: color),
-                    ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 16,
-          runSpacing: 6,
-          children: [
-            for (final (label, value, color) in parts)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: color,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '$label ${bn(pct(value))}%',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ],
     );
   }
 }

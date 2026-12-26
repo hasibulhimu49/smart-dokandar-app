@@ -216,9 +216,9 @@ class _TxnDetailScreenState extends ConsumerState<TxnDetailScreen>
                   if (t.type == TxnType.sale || t.partyName != null)
                     InfoRow(
                       supplier != null || t.type == TxnType.purchase
-                          ? 'পাইকার'
+                          ? 'ডিলার'
                           : 'কাস্টমার',
-                      t.partyName ?? 'নগদ খদ্দের',
+                      t.partyName ?? 'নগদ কাস্টমার',
                     ),
                   if (t.paid > 0) InfoRow('মাধ্যম', t.method.label),
                   if (t.note.isNotEmpty) InfoRow('নোট', t.note),
@@ -356,7 +356,7 @@ class _TxnDetailScreenState extends ConsumerState<TxnDetailScreen>
               FilledButton.icon(
                 onPressed: () => context.pushReplacement('/sale'),
                 icon: const Icon(Icons.add),
-                label: const Text('নতুন বিক্রি শুরু করুন'),
+                label: const Text('বিক্রি করি শুরু করুন'),
               ),
             TextButton(
               onPressed: () => context.go('/home'),

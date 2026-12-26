@@ -89,7 +89,7 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
 
   Future<void> _finish() async {
     if (_items.isEmpty) {
-      showSnack(context, 'অন্তত একটি মাল যোগ করুন', error: true);
+      showSnack(context, 'অন্তত একটি পণ্য যোগ করুন', error: true);
       return;
     }
     final typed = parseNum(_paid.text) ?? 0;
@@ -113,7 +113,7 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
     if (short.isNotEmpty) {
       final yes = await confirmDialog(
         context,
-        title: 'স্টকে মাল কম আছে',
+        title: 'স্টকে পণ্য কম আছে',
         message:
             '${short.map((e) => e.name).join(', ')} — খাতার স্টকের চেয়ে বেশি বিক্রি লিখছেন। তবুও বিক্রি শেষ করবেন?',
         confirmLabel: 'হ্যাঁ, বিক্রি করুন',
@@ -162,7 +162,7 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
           title: Row(
             children: [
               const Flexible(
-                child: Text('মাল বিক্রি', overflow: TextOverflow.ellipsis),
+                child: Text('পণ্য বিক্রি', overflow: TextOverflow.ellipsis),
               ),
               const SizedBox(width: 8),
               Flexible(
@@ -192,7 +192,7 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
             const SizedBox(height: 12),
             PartySlot(
               title: 'কার কাছে বিক্রি?',
-              emptyLabel: 'নগদ খদ্দের',
+              emptyLabel: 'নগদ কাস্টমার',
               party: _customer,
               onPick: _pickCustomer,
               onClear: () => setState(() => _customer = null),
@@ -215,7 +215,7 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
                 ),
                 onPressed: _addItem,
                 icon: const Icon(Icons.add, size: 20),
-                label: const Text('মাল যোগ করুন'),
+                label: const Text('পণ্য যোগ করুন'),
               ),
             ),
             if (_items.isEmpty)
@@ -223,8 +223,8 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
                 onTap: _addItem,
                 child: const EmptyState(
                   icon: Icons.add_shopping_cart,
-                  title: 'এখনও কোনো মাল যোগ হয়নি',
-                  message: '"মাল যোগ করুন" চেপে তালিকা থেকে মাল বেছে নিন।',
+                  title: 'এখনও কোনো পণ্য যোগ হয়নি',
+                  message: '"পণ্য যোগ করুন" চেপে তালিকা থেকে পণ্য বেছে নিন।',
                 ),
               ),
             for (var i = 0; i < _items.length; i++)

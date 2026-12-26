@@ -238,7 +238,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '2222');
       await tester.pumpAndSettle();
-      expect(find.text('আজকের হিসাব'), findsOneWidget);
+      expect(find.text('আজকের বিক্রি'), findsOneWidget);
 
       final router = c.read(routerProvider);
       router.go('/more');

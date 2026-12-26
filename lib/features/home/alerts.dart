@@ -77,7 +77,7 @@ List<ShopAlert> buildAlerts(
         icon: Icons.local_shipping_outlined,
         tone: Tone.blue,
         title: '${s.name}-কে ${taka(due)} দিতে হবে',
-        subtitle: 'পাইকারের দেনা বাকি',
+        subtitle: 'ডিলারের দেনা বাকি',
         actionLabel: 'টাকা দিন',
         route: '/suppliers/${s.id}',
       ),

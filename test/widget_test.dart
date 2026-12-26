@@ -75,7 +75,7 @@ void main() {
     await tester.tap(find.text('দোকান চালু করুন'));
     await tester.pumpAndSettle();
 
-    expect(find.text('আজকের হিসাব'), findsOneWidget);
+    expect(find.text('আজকের বিক্রি'), findsOneWidget);
     expect(find.text('করিম স্টোর'), findsOneWidget);
     expect(repo.data?.shop?.name, 'করিম স্টোর');
     expect(repo.data!.products, isNotEmpty);
@@ -89,25 +89,34 @@ void main() {
       ledger: withSampleData(const LedgerData(shop: _shop)),
       phone: '01711000000',
     );
-    expect(find.text('আজকের হিসাব'), findsOneWidget);
+    expect(find.text('আজকের বিক্রি'), findsOneWidget);
 
-    await tester.tap(find.text('মাল'));
+    await tester.tap(find.text('পণ্য'));
     await tester.pumpAndSettle();
-    expect(find.text('মালের হিসাব'), findsOneWidget);
+    expect(find.text('নতুন পণ্য'), findsOneWidget);
     expect(find.text('চাল (মিনিকেট)'), findsOneWidget);
 
-    await tester.tap(find.text('বাকি'));
+    await tester.tap(find.text('কাস্টমার'));
     await tester.pumpAndSettle();
-    expect(find.text('বাকির খাতা'), findsOneWidget);
+    expect(find.text('নতুন কাস্টমার'), findsOneWidget);
     expect(find.text('রহিম ভাই'), findsOneWidget);
 
-    await tester.tap(find.text('পাইকার').last);
+    await tester.tap(find.text('রিপোর্ট'));
+    await tester.pumpAndSettle();
+    expect(find.text('লাভের হিসাব'), findsOneWidget);
+
+    // Dealers open from the home screen, on top of the tabs.
+    await tester.tap(find.text('হিসাব'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ডিলার'));
     await tester.pumpAndSettle();
     expect(find.text('এবিসি ট্রেডার্স'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('আরও'));
     await tester.pumpAndSettle();
-    expect(find.text('ব্যবসার রিপোর্ট'), findsOneWidget);
+    expect(find.text('ডাটা ও ব্যাকআপ'), findsOneWidget);
   });
 
   testWidgets('a cash sale is saved and shows its receipt', (tester) async {
@@ -121,16 +130,16 @@ void main() {
         .firstWhere((p) => p.id == 'sample-p1')
         .stock;
 
-    await tester.tap(find.text('নতুন বিক্রি'));
+    await tester.tap(find.text('বিক্রি করি'));
     await tester.pumpAndSettle();
-    expect(find.text('মাল বিক্রি'), findsOneWidget);
+    expect(find.text('পণ্য বিক্রি'), findsOneWidget);
 
     // Finishing with an empty cart is refused.
     await tester.tap(find.textContaining('বিক্রি শেষ করুন'));
     await tester.pumpAndSettle();
-    expect(find.text('অন্তত একটি মাল যোগ করুন'), findsOneWidget);
+    expect(find.text('অন্তত একটি পণ্য যোগ করুন'), findsOneWidget);
 
-    await tester.tap(find.text('মাল যোগ করুন'));
+    await tester.tap(find.text('পণ্য যোগ করুন'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('চাল (মিনিকেট)'));
     await tester.pumpAndSettle();
@@ -157,15 +166,15 @@ void main() {
     );
     // On a small phone the empty state sits below the fold.
     await tester.scrollUntilVisible(
-      find.text('আজ এখনও কোনো লেনদেন হয়নি'),
+      find.text('এখনও কোনো লেনদেন নেই'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('আজ এখনও কোনো লেনদেন হয়নি'), findsOneWidget);
-    await tester.tap(find.text('মাল'));
+    expect(find.text('এখনও কোনো লেনদেন নেই'), findsOneWidget);
+    await tester.tap(find.text('পণ্য'));
     await tester.pumpAndSettle();
-    expect(find.text('এখনও কোনো মাল নেই'), findsOneWidget);
-    await tester.tap(find.text('বাকি'));
+    expect(find.text('এখনও কোনো পণ্য নেই'), findsOneWidget);
+    await tester.tap(find.text('কাস্টমার'));
     await tester.pumpAndSettle();
     expect(find.text('এখনও কোনো কাস্টমার নেই'), findsOneWidget);
   });
@@ -185,6 +194,6 @@ void main() {
     expect(find.text('পিন সঠিক নয়'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '4321');
     await tester.pumpAndSettle();
-    expect(find.text('আজকের হিসাব'), findsOneWidget);
+    expect(find.text('আজকের বিক্রি'), findsOneWidget);
   });
 }

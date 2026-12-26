@@ -148,12 +148,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
-            routes: [
-              page(
-                '/suppliers',
-                (_) => const PartyListScreen(kind: PartyKind.supplier),
-              ),
-            ],
+            routes: [page('/report', (_) => const ReportScreen())],
           ),
           StatefulShellBranch(
             routes: [page('/more', (_) => const MoreScreen())],
@@ -181,6 +176,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         (s) => PaymentScreen(kind: PartyKind.customer, id: id(s)),
       ),
       page(
+        '/suppliers',
+        (_) => const PartyListScreen(kind: PartyKind.supplier),
+      ),
+      page(
         '/suppliers/:id',
         (s) => PartyLedgerScreen(kind: PartyKind.supplier, id: id(s)),
       ),
@@ -198,7 +197,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           justDone: s.uri.queryParameters['done'] == '1',
         ),
       ),
-      page('/report', (_) => const ReportScreen()),
       page('/reminders', (_) => const RemindersScreen()),
       page('/alerts', (_) => const AlertsScreen()),
       page('/staff', (_) => const StaffScreen()),

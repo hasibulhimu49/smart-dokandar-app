@@ -71,7 +71,7 @@ class _PartyFormState extends ConsumerState<_PartyForm> with SubmitOnce {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Labeled(
-            kind.isCustomer ? 'কাস্টমারের নাম' : 'পাইকার / প্রতিষ্ঠানের নাম',
+            kind.isCustomer ? 'কাস্টমারের নাম' : 'ডিলার / প্রতিষ্ঠানের নাম',
             required: true,
             child: TextFormField(
               controller: _name,
